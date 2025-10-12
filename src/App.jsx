@@ -7,7 +7,6 @@ function App() {
   const [currentUser, setCurrentUser] = useState(null);
   const [todos, setTodos] = useState([]);
 
-  // Uygulama açıldığında mevcut kullanıcıyı ve onun todo'larını yükle
   useEffect(() => {
     const savedUser = localStorage.getItem("currentUser");
     if (savedUser) {
@@ -17,14 +16,12 @@ function App() {
     }
   }, []);
 
-  // Todos değiştiğinde sadece o kullanıcıya ait localStorage güncellenir
   useEffect(() => {
     if (currentUser) {
       localStorage.setItem(`todos_${currentUser}`, JSON.stringify(todos));
     }
   }, [todos, currentUser]);
 
-  // Kullanıcı giriş yaptığında
   const handleLogin = (username) => {
     const users = JSON.parse(localStorage.getItem("users") || "[]");
 
@@ -41,14 +38,12 @@ function App() {
     setTodos(userTodos);
   };
 
-  // Çıkış işlemi
   const handleLogout = () => {
     localStorage.removeItem("currentUser");
     setCurrentUser(null);
     setTodos([]);
   };
 
-  // CRUD işlemleri
   const addTodo = (text) => {
     if (!text.trim()) return;
     const newTodo = { id: Date.now(), text, completed: false };
@@ -73,7 +68,6 @@ function App() {
     setTodos((prev) => prev.filter((todo) => todo.id !== id));
   };
 
-  // Eğer kullanıcı giriş yapmadıysa login ekranı göster
   if (!currentUser) {
     return <Login onLogin={handleLogin} />;
   }

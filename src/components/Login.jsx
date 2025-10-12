@@ -4,37 +4,31 @@ function Login({ onLogin }) {
   const [username, setUsername] = useState("");
   const [users, setUsers] = useState([]);
 
-  // Sayfa yüklenince kayıtlı kullanıcıları getir
   useEffect(() => {
     const storedUsers = JSON.parse(localStorage.getItem("users")) || [];
     setUsers(storedUsers);
   }, []);
 
-  // Giriş veya kayıt işlemi
   const handleLogin = () => {
     if (!username.trim()) return alert("Lütfen bir kullanıcı adı girin!");
 
     const storedUsers = JSON.parse(localStorage.getItem("users")) || [];
 
-    // Yeni kullanıcıysa listeye ekle
     if (!storedUsers.includes(username)) {
       storedUsers.push(username);
       localStorage.setItem("users", JSON.stringify(storedUsers));
       localStorage.setItem(`todos_${username}`, JSON.stringify([]));
     }
 
-    // Giriş yapan kullanıcıyı kaydet
     localStorage.setItem("currentUser", username);
     onLogin(username);
   };
 
-  // Var olan kullanıcıya tıklayınca otomatik giriş
   const handleSelectUser = (user) => {
     localStorage.setItem("currentUser", user);
     onLogin(user);
   };
 
-  // Kullanıcı silme işlemi
   const handleDeleteUser = (userToDelete) => {
     if (!confirm(`${userToDelete} adlı kullanıcıyı silmek istediğine emin misin?`))
       return;
@@ -43,10 +37,8 @@ function Login({ onLogin }) {
     setUsers(updatedUsers);
     localStorage.setItem("users", JSON.stringify(updatedUsers));
 
-    // O kullanıcıya ait todos verisini de sil
     localStorage.removeItem(`todos_${userToDelete}`);
 
-    // Eğer silinen kullanıcı giriş yapmışsa, çıkış yaptır
     const currentUser = localStorage.getItem("currentUser");
     if (currentUser === userToDelete) {
       localStorage.removeItem("currentUser");
