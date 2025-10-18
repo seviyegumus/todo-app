@@ -1,0 +1,98 @@
+{
+  "users": [
+    {
+      "id": 1,
+      "username": "demo",
+      "password": "demo123"
+    },
+    {
+      "username": "seviyegumus",
+      "password": "5175",
+      "id": 2
+    },
+    {
+      "username": "melih09gumus",
+      "password": "1234",
+      "id": 3
+    },
+    {
+      "username": "semihgumus",
+      "password": "12345",
+      "id": 4
+    }
+  ],
+  "todos": [
+    {
+      "id": 1,
+      "userId": 1,
+      "text": "Örnek görev",
+      "completed": false,
+      "priority": "medium",
+      "dueDate": "2025-10-20T12:00:00.000Z"
+    },
+    {
+      "userId": 2,
+      "text": "kitap okuuu",
+      "completed": true,
+      "priority": "medium",
+      "dueDate": "2025-10-16T00:00:00.000Z",
+      "id": 2
+    },
+    {
+      "userId": 3,
+      "text": "yüzme kursuna yazıl",
+      "completed": false,
+      "priority": "low",
+      "dueDate": "2025-10-20T00:00:00.000Z",
+      "id": 3
+    },
+    {
+      "userId": 3,
+      "text": "ders çalış",
+      "completed": false,
+      "priority": "medium",
+      "dueDate": "2025-10-30T00:00:00.000Z",
+      "id": 4
+    },
+    {
+      "userId": 3,
+      "text": "fefef",
+      "completed": false,
+      "priority": "medium",
+      "dueDate": null,
+      "id": 6
+    },
+    {
+      "userId": 3,
+      "text": "jefhjbfj",
+      "completed": false,
+      "priority": "high",
+      "dueDate": "2025-10-22T00:00:00.000Z",
+      "id": 7
+    },
+    {
+      "userId": 2,
+      "text": "dizi izle",
+      "completed": true,
+      "priority": "low",
+      "dueDate": "2025-10-25T00:00:00.000Z",
+      "id": 8
+    },
+    {
+      "userId": 2,
+      "text": "react çalış",
+      "completed": false,
+      "priority": "low",
+      "dueDate": "2025-10-29T00:00:00.000Z",
+      "id": 9
+    },
+    {
+      "userId": 2,
+      "text": "müzik dinle",
+      "completed": false,
+      "priority": "medium",
+      "dueDate": "2025-10-23T00:00:00.000Z",
+      "id": 10
+    }
+  ]
+}

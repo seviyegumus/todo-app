@@ -1,50 +1,60 @@
-import { useState, useEffect } from "react";
+// src/components/Login.jsx
+import { useState } from "react";
+import { useCookies } from "react-cookie";
+import { getUserByCredentials, createUser, getUserByUsername } from "../services/api";
 
 function Login({ onLogin }) {
   const [username, setUsername] = useState("");
-  const [users, setUsers] = useState([]);
+  const [password, setPassword] = useState("");
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState(null);
+  const [, setCookie] = useCookies(["currentUser"]);
 
-  useEffect(() => {
-    const storedUsers = JSON.parse(localStorage.getItem("users")) || [];
-    setUsers(storedUsers);
-  }, []);
-
-  const handleLogin = () => {
-    if (!username.trim()) return alert("Lütfen bir kullanıcı adı girin!");
-
-    const storedUsers = JSON.parse(localStorage.getItem("users")) || [];
-
-    if (!storedUsers.includes(username)) {
-      storedUsers.push(username);
-      localStorage.setItem("users", JSON.stringify(storedUsers));
-      localStorage.setItem(`todos_${username}`, JSON.stringify([]));
-    }
-
-    localStorage.setItem("currentUser", username);
-    onLogin(username);
-  };
-
-  const handleSelectUser = (user) => {
-    localStorage.setItem("currentUser", user);
-    onLogin(user);
-  };
-
-  const handleDeleteUser = (userToDelete) => {
-    if (!confirm(`${userToDelete} adlı kullanıcıyı silmek istediğine emin misin?`))
+  const handleRegister = async () => {
+    if (!username.trim() || !password) {
+      setError("Kullanıcı adı ve şifre girin.");
       return;
-
-    const updatedUsers = users.filter((u) => u !== userToDelete);
-    setUsers(updatedUsers);
-    localStorage.setItem("users", JSON.stringify(updatedUsers));
-
-    localStorage.removeItem(`todos_${userToDelete}`);
-
-    const currentUser = localStorage.getItem("currentUser");
-    if (currentUser === userToDelete) {
-      localStorage.removeItem("currentUser");
     }
+    setLoading(true);
+    setError(null);
+    try {
+      const existing = await getUserByUsername(username);
+      if (existing) {
+        setError("Bu kullanıcı adı zaten alınmış.");
+        return;
+      }
+      const newUser = await createUser({ username, password });
+      setCookie("currentUser", JSON.stringify({ id: newUser.id, username: newUser.username }), { path: "/", maxAge: 60 * 60 * 24 * 7 });
+      onLogin({ id: newUser.id, username: newUser.username });
+    } catch (err) {
+      console.error(err);
+      setError("Kayıt sırasında bir hata oluştu.");
+    } finally {
+      setLoading(false);
+    }
+  };
 
-    alert(`${userToDelete} adlı kullanıcı silindi.`);
+  const handleLogin = async () => {
+    if (!username.trim() || !password) {
+      setError("Kullanıcı adı ve şifre girin.");
+      return;
+    }
+    setLoading(true);
+    setError(null);
+    try {
+      const user = await getUserByCredentials(username, password);
+      if (!user) {
+        setError("Kullanıcı adı veya şifre hatalı.");
+        return;
+      }
+      setCookie("currentUser", JSON.stringify({ id: user.id, username: user.username }), { path: "/", maxAge: 60 * 60 * 24 * 7 });
+      onLogin({ id: user.id, username: user.username });
+    } catch (err) {
+      console.error(err);
+      setError("Giriş sırasında bir hata oluştu.");
+    } finally {
+      setLoading(false);
+    }
   };
 
   return (
@@ -52,96 +62,37 @@ function Login({ onLogin }) {
       <h2>Todo App’e Hoş Geldin 👋</h2>
 
       <input
-        type="text"
         placeholder="Kullanıcı adını gir"
         value={username}
         onChange={(e) => setUsername(e.target.value)}
         style={styles.input}
       />
+      <input
+        type="password"
+        placeholder="Şifre"
+        value={password}
+        onChange={(e) => setPassword(e.target.value)}
+        style={styles.input}
+      />
 
-      <button onClick={handleLogin} style={styles.button}>
-        Giriş Yap / Kayıt Ol
-      </button>
+      <div style={{ display: "flex", gap: 8, justifyContent: "center", marginTop: 10 }}>
+        <button onClick={handleLogin} style={styles.button} disabled={loading}>
+          {loading ? "Giriş yapılıyor..." : "Giriş Yap"}
+        </button>
+        <button onClick={handleRegister} style={{ ...styles.button, backgroundColor: "#10b981" }} disabled={loading}>
+          {loading ? "Kayıt..." : "Kayıt Ol"}
+        </button>
+      </div>
 
-      {users.length > 0 && (
-        <div style={styles.userList}>
-          <h3>Kayıtlı Kullanıcılar</h3>
-          <ul style={{ padding: 0 }}>
-            {users.map((user, index) => (
-              <li key={index} style={styles.userItem}>
-                <span
-                  onClick={() => handleSelectUser(user)}
-                  style={styles.username}
-                >
-                  {user}
-                </span>
-                <button
-                  onClick={() => handleDeleteUser(user)}
-                  style={styles.deleteButton}
-                  title="Kullanıcıyı sil"
-                >
-                  ❌
-                </button>
-              </li>
-            ))}
-          </ul>
-        </div>
-      )}
+      {error && <p style={{ color: "red", marginTop: 8 }}>{error}</p>}
     </div>
   );
 }
 
 const styles = {
-  container: {
-    maxWidth: "350px",
-    margin: "50px auto",
-    textAlign: "center",
-    background: "#f9f9f9",
-    padding: "25px",
-    borderRadius: "10px",
-    boxShadow: "0 0 10px rgba(0,0,0,0.1)",
-  },
-  input: {
-    width: "100%",
-    padding: "10px",
-    margin: "10px 0",
-    borderRadius: "5px",
-    border: "1px solid #ccc",
-  },
-  button: {
-    width: "100%",
-    padding: "10px",
-    backgroundColor: "#4f46e5",
-    color: "white",
-    border: "none",
-    borderRadius: "5px",
-    cursor: "pointer",
-  },
-  userList: {
-    marginTop: "20px",
-    textAlign: "left",
-  },
-  userItem: {
-    listStyle: "none",
-    padding: "8px 10px",
-    margin: "5px 0",
-    backgroundColor: "#e0e7ff",
-    borderRadius: "5px",
-    display: "flex",
-    justifyContent: "space-between",
-    alignItems: "center",
-  },
-  username: {
-    cursor: "pointer",
-    flex: 1,
-  },
-  deleteButton: {
-    border: "none",
-    background: "transparent",
-    cursor: "pointer",
-    fontSize: "18px",
-    color: "#dc2626",
-  },
+  container: { maxWidth: 360, margin: "40px auto", padding: 20, background: "rgba(255,255,255,0.92)", borderRadius: 10, textAlign: "center" },
+  input: { display: "block", width: "100%", padding: 10, marginTop: 10, borderRadius: 6, border: "1px solid #ccc" },
+  button: { padding: "8px 12px", borderRadius: 8, backgroundColor: "#4f46e5", color: "#fff", border: "none", cursor: "pointer" }
 };
 
 export default Login;
